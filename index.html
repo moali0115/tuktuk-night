@@ -364,6 +364,21 @@
     return tex(c);
   }
 
+  function decoTexture() {
+    const W = 128, H = 96, c = cv(W, H), g = c.getContext('2d');
+    g.fillStyle = '#1f8a76'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#f0c040';
+    for (let i = 0; i < 5; i++) {
+      g.beginPath();
+      const x = 12 + i * 26;
+      g.moveTo(x, 30); g.lineTo(x + 11, 48); g.lineTo(x, 66); g.lineTo(x - 11, 48);
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = '#b03a5a'; g.fillRect(0, 6, W, 8); g.fillRect(0, H - 14, W, 8);
+    g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, 0, W, 3);
+    return tex(c);
+  }
+
   function awningTexture() {
     const W = 128, H = 128, c = cv(W, H), g = c.getContext('2d');
     const cols = ['#c8452f', '#e8dcc0'];
@@ -550,6 +565,7 @@
     parts.push(box(0xf4f1e6, 0, 1.60, -0.05, 1.42, 0.10, 2.34));            // roof
     parts.push(box(accent, 0, 1.53, -0.05, 1.46, 0.07, 2.38));              // roof trim
     parts.push(box(body, 0, 1.47, 1.05, 1.36, 0.24, 0.10));                 // roof front lip
+    parts.push(box(0xf4f1e6, 0, 1.57, 1.20, 1.40, 0.07, 0.34, 0.10));        // roof visor
     parts.push(box(body, 0.64, 1.28, 0.98, 0.09, 0.62, 0.10));              // pillars
     parts.push(box(body, -0.64, 1.28, 0.98, 0.09, 0.62, 0.10));
     parts.push(box(body, 0.64, 1.28, -1.06, 0.09, 0.62, 0.10));
@@ -567,7 +583,7 @@
     parts.push(box(0xb03a5a, -0.668, 0.58, 0.05, 0.02, 0.09, 1.55));
     parts.push(box(0x1b232b, 0, 0.60, -1.20, 0.30, 0.34, 0.06));            // grille
     parts.push(box(0xd9d4c4, 0, 0.88, -1.19, 0.44, 0.18, 0.03));            // plate
-    for (let i = -1; i <= 1; i++) parts.push(cone(accent, i * 0.44, 1.40, -1.22, 0.055, 0.2, Math.PI, 0, 0));
+    for (let i = -2; i <= 2; i++) parts.push(cone(i % 2 ? 0xb03a5a : accent, i * 0.26, 1.46, -1.22, 0.035, 0.13, Math.PI, 0, 0));
     for (let i = -1; i <= 1; i += 2) parts.push(box(0x2a2f3a, i * 0.72, 1.30, 0.95, 0.06, 0.18, 0.06));
 
     const grp = new THREE.Group();
@@ -576,9 +592,9 @@
     grp.add(shell);
     shell.add(new THREE.Mesh(mergeParts(parts), vcMat));
 
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.30),
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 0.28),
       new THREE.MeshStandardMaterial({ color: 0x7fb8cc, roughness: 0.12, metalness: 0.6, transparent: true, opacity: 0.42 }));
-    glass.position.set(0, 1.30, -1.14); glass.rotation.y = Math.PI;
+    glass.position.set(0, 1.44, -1.14); glass.rotation.y = Math.PI;
     shell.add(glass);
     const front = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.5),
       new THREE.MeshStandardMaterial({ color: 0x9fd4e0, roughness: 0.15, metalness: 0.5, transparent: true, opacity: 0.5 }));
@@ -605,6 +621,20 @@
     const wheels = new THREE.Mesh(mergeParts(wp), vcMat);
     grp.add(wheels);
 
+    const chrome = [];
+    chrome.push(box(0xcfd6e0, 0, 0.30, -1.30, 1.24, 0.09, 0.09));
+    chrome.push(box(0xcfd6e0, 0, 0.30, 1.36, 0.92, 0.08, 0.08));
+    chrome.push(box(0xcfd6e0, 0.70, 1.44, 0.05, 0.05, 0.06, 2.2));
+    chrome.push(box(0xcfd6e0, -0.70, 1.44, 0.05, 0.05, 0.06, 2.2));
+    chrome.push(cyl(0xcfd6e0, 0.34, 0.34, -1.36, 0.07, 0.34, Math.PI / 2));
+    shell.add(new THREE.Mesh(mergeParts(chrome), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.92, roughness: 0.22 })));
+
+    const deco = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.62), new THREE.MeshStandardMaterial({
+      map: decoTexture(), roughness: 0.65, metalness: 0.05
+    }));
+    deco.position.set(0, 0.78, -1.20); deco.rotation.y = Math.PI;
+    shell.add(deco);
+
     const gl = [];
     gl.push(cyl(0xfff4cf, 0.32, 0.86, 1.33, 0.10, 0.05, Math.PI / 2));
     gl.push(cyl(0xfff4cf, -0.32, 0.86, 1.33, 0.10, 0.05, Math.PI / 2));
@@ -617,7 +647,7 @@
     const halo = null;
 
     const beam = new THREE.Mesh(new THREE.ConeGeometry(1.5, 9, 20, 1, true), new THREE.MeshBasicMaterial({
-      color: 0xffe6b0, transparent: true, opacity: 0.022, blending: THREE.AdditiveBlending,
+      color: 0xffe6b0, transparent: true, opacity: 0.014, blending: THREE.AdditiveBlending,
       depthWrite: false, side: THREE.DoubleSide, toneMapped: false
     }));
     beam.rotation.x = Math.PI / 2; beam.position.set(0, 0.5, 5.6);
@@ -708,7 +738,7 @@
       const t = i / n;
       const x = -width / 2 + width * t;
       const y = 6.6 - Math.sin(t * Math.PI) * 1.15;
-      parts.push(sph(0xffd27a, x, y, 0, 0.075));
+      parts.push(sph(0xffcf7a, x, y, 0, 0.045));
     }
     grp.add(new THREE.Mesh(mergeParts(parts), glowMat));
     // wire
@@ -721,9 +751,9 @@
       new THREE.LineBasicMaterial({ color: 0x1a1f2c }));
     grp.add(wire);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: E.glowTex, color: 0xffb964, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.22
+      map: E.glowTex, color: 0xffb964, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.12
     }));
-    halo.scale.set(width * 0.7, 3, 1); halo.position.set(0, 5.9, 0);
+    halo.scale.set(width * 0.55, 2, 1); halo.position.set(0, 5.9, 0);
     grp.add(halo);
     return grp;
   };
@@ -1257,7 +1287,7 @@
       state.playerX = Math.sin(state.t * 0.7) * 1.1;
     }
     player.position.x = state.playerX;
-    player.rotation.y = -(state.targetX - state.playerX) * 0.16;
+    player.rotation.y = Math.PI - (state.targetX - state.playerX) * 0.16;
     player.rotation.z = (state.targetX - state.playerX) * 0.05;
     player.position.y = Math.sin(state.t * 9) * 0.012 * (state.speed / 20) + 0.02;
     if (player.userData.wheels) player.userData.wheels.rotation.x -= state.speed * dt * 2.6;
