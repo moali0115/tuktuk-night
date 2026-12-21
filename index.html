@@ -486,6 +486,17 @@
     return cyl(0x23262e, x, y, z, r, w, 0, 0, Math.PI / 2);
   }
 
+  function addTailGlow(grp, z, color, size, op) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: E.glowTex, color: color, transparent: true, blending: THREE.AdditiveBlending,
+      depthWrite: false, opacity: op
+    }));
+    sp.scale.set(size, size, 1);
+    sp.position.set(0, 0.68, z);
+    grp.add(sp);
+    return sp;
+  }
+
   E.makeCar = function (color) {
     const parts = [];
     parts.push(box(color, 0, 0.62, 0, 1.86, 0.72, 4.2));
@@ -506,6 +517,8 @@
     gl.push(box(0xff3b3b, -0.66, 0.72, -2.16, 0.34, 0.16, 0.06));
     gl.push(box(0xff3b3b, 0.66, 0.72, -2.16, 0.34, 0.16, 0.06));
     grp.add(new THREE.Mesh(mergeParts(gl), glowMat));
+    addTailGlow(grp, -2.24, 0xff2a2a, 1.5, 0.5);
+    addTailGlow(grp, 2.24, 0xfff0c0, 1.2, 0.28);
     return grp;
   };
 
@@ -528,6 +541,8 @@
     gl.push(box(0xff3b3b, -0.76, 0.95, -2.54, 0.36, 0.18, 0.06));
     gl.push(box(0xff3b3b, 0.76, 0.95, -2.54, 0.36, 0.18, 0.06));
     grp.add(new THREE.Mesh(mergeParts(gl), glowMat));
+    addTailGlow(grp, -2.62, 0xff2a2a, 1.7, 0.5);
+    addTailGlow(grp, 2.62, 0xfff0c0, 1.3, 0.26);
     return grp;
   };
 
@@ -547,6 +562,8 @@
     gl.push(box(0xfff0c0, -0.78, 0.75, 2.88, 0.4, 0.24, 0.06));
     gl.push(box(0xfff0c0, 0.78, 0.75, 2.88, 0.4, 0.24, 0.06));
     grp.add(new THREE.Mesh(mergeParts(gl), glowMat));
+    addTailGlow(grp, -3.62, 0xff2a2a, 1.9, 0.45);
+    addTailGlow(grp, 2.92, 0xfff0c0, 1.4, 0.26);
     return grp;
   };
 
