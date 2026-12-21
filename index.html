@@ -941,7 +941,7 @@
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x1a2440, 0.0092);
+  scene.fog = new THREE.FogExp2(0x1e2742, 0.0105);
 
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 900);
   camera.position.set(0, 4.3, 8.2);
@@ -997,6 +997,22 @@
     c.visible = false;
     scene.add(c);
     coins.push({ g: c, active: false });
+  }
+
+  /* ---------------- speed streaks (motion + depth cue) ---------------- */
+  const streaks = [];
+  for (let i = 0; i < 18; i++) {
+    const len = 4 + Math.random() * 6;
+    const geo = new THREE.PlaneGeometry(0.07, len);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xdfe8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
+      depthWrite: false, toneMapped: false
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 0.9), 0.06, -(4 + Math.random() * 136));
+    scene.add(m);
+    streaks.push({ m: m, len: len });
   }
 
   /* ---------------- particles ---------------- */
@@ -1279,6 +1295,13 @@
 
     city.update(dz, state.t);
     road.asphalt.offset.y -= dz / 26;
+    const streakOp = Math.max(0, Math.min(0.34, (state.speed - 15) / 55));
+    for (let i = 0; i < streaks.length; i++) {
+      const st = streaks[i];
+      st.m.position.z += dz * 1.45;
+      st.m.material.opacity = streakOp;
+      if (st.m.position.z > 14) st.m.position.z -= 150;
+    }
 
     // steering
     if (playing) {
