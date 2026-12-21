@@ -867,6 +867,30 @@
       sl.position.set(0, 0, 6 - i * (SPAN / 6) - 12);
       scene.add(sl); strings.push(sl);
     }
+    // far city lights on the horizon (one draw, gives the street something to end on)
+    (function () {
+      const W = 1024, H = 256, c = cv(W, H), g = c.getContext('2d');
+      g.clearRect(0, 0, W, H);
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * W;
+        const y = H - Math.pow(Math.random(), 1.7) * H * 0.85;
+        const warm = Math.random();
+        const col = warm > 0.72 ? 'rgba(255,90,70,' : (warm > 0.35 ? 'rgba(255,190,110,' : 'rgba(200,225,255,');
+        const a2 = 0.35 + Math.random() * 0.65;
+        const r = Math.random() < 0.15 ? 2.4 : 1.2;
+        g.fillStyle = col + a2 + ')';
+        g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+      }
+      const lt = new THREE.CanvasTexture(c);
+      lt.encoding = THREE.sRGBEncoding;
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(300, 62), new THREE.MeshBasicMaterial({
+        map: lt, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending,
+        depthWrite: false, fog: false, toneMapped: false
+      }));
+      plane.position.set(0, 16, -348);
+      scene.add(plane);
+    })();
+
     // distant skyline
     const sky = [];
     for (let i = 0; i < 26; i++) {
@@ -1469,7 +1493,7 @@
 
   loading.classList.add('hidden');
   requestAnimationFrame(frame);
-  window.__game = { state: state, start: startGame, scene: scene, camera: camera, renderer: renderer };
+  window.__game = { state: state, start: startGame, scene: scene, camera: camera, renderer: renderer, traffic: traffic, coins: coins };
 })();
 </script>
 </body>
